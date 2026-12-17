@@ -10,8 +10,13 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background: radial-gradient(circle at 50% 25%, #243b55 0%, #141e30 100%);
-    color: #f8fafc;
+    /* 로블록스 아케이드 느낌의 밝고 쨍한 블루-퍼플 배경 + 스터드 패턴 */
+    background-color: #1a237e;
+    background-image:
+      radial-gradient(rgba(255, 255, 255, 0.14) 2px, transparent 2px),
+      radial-gradient(circle at 50% 20%, #3b82f6 0%, #4338ca 48%, #1e1b4b 100%);
+    background-size: 28px 28px, 100% 100%;
+    color: #ffffff;
     font: 15px system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     text-align: center;
     overflow-x: hidden;
@@ -19,88 +24,107 @@
 
   /* 입장 화면 */
   #join {
-    padding: 20vh 20px;
+    padding: 18vh 20px;
   }
   #join h1 {
-    margin: 0 0 12px;
-    font-size: 36px;
+    margin: 0 0 24px;
+    font-size: 44px;
+    font-weight: 900;
     letter-spacing: -0.5px;
-    color: #ffd166;
-    text-shadow: 0 4px 16px rgba(255, 209, 102, 0.35);
-  }
-  #join p {
-    margin: 0 0 22px;
-    font-size: 13px;
-    color: #cbd5e1;
+    color: #fde047;
+    text-shadow: 0 4px 0 #713f12, 0 8px 20px rgba(0, 0, 0, 0.45);
   }
   input {
-    padding: 12px 14px;
-    border-radius: 10px;
-    border: 1px solid #475569;
-    background: rgba(15, 23, 42, 0.85);
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 3px solid #60a5fa;
+    background: #0f172a;
     color: #fff;
     font-size: 16px;
+    font-weight: 700;
     outline: none;
+    box-shadow: inset 0 3px 6px rgba(0,0,0,0.5);
   }
-  input:focus { border-color: #ffd166; }
+  input:focus { border-color: #fde047; }
 
+  /* 로블록스 스타일 입체 3D 버튼 */
   button {
-    background: linear-gradient(180deg, #ffe082, #f59e0b);
-    color: #1f1600;
-    border: 0;
-    border-radius: 10px;
-    padding: 10px 16px;
-    font: 700 14px inherit;
+    background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #eab308 100%);
+    color: #422006;
+    border: 3px solid #fff;
+    border-radius: 14px;
+    padding: 10px 18px;
+    font: 900 15px inherit;
     font-family: inherit;
     cursor: pointer;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-    transition: transform 0.12s ease, filter 0.12s ease;
+    box-shadow: 0 5px 0 #a16207, 0 8px 16px rgba(0, 0, 0, 0.35);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
   }
-  button:hover { filter: brightness(1.06); transform: translateY(-1px); }
-  button:active { transform: translateY(1px); }
-  button.btn-fold { background: linear-gradient(180deg, #f87171, #dc2626); color: #fff; }
-  button.btn-call { background: linear-gradient(180deg, #34d399, #059669); color: #fff; }
+  button:hover { filter: brightness(1.08); }
+  button:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #a16207, 0 3px 6px rgba(0, 0, 0, 0.3);
+  }
+  button.btn-fold {
+    background: linear-gradient(180deg, #fca5a5 0%, #ef4444 55%, #dc2626 100%);
+    color: #fff;
+    box-shadow: 0 5px 0 #991b1b, 0 8px 16px rgba(0, 0, 0, 0.35);
+  }
+  button.btn-fold:active { box-shadow: 0 1px 0 #991b1b; }
+  button.btn-call {
+    background: linear-gradient(180deg, #6ee7b7 0%, #10b981 55%, #059669 100%);
+    color: #fff;
+    box-shadow: 0 5px 0 #065f46, 0 8px 16px rgba(0, 0, 0, 0.35);
+  }
+  button.btn-call:active { box-shadow: 0 1px 0 #065f46; }
   button.btn-quick {
-    background: rgba(255, 255, 255, 0.14);
-    color: #f8fafc;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    padding: 6px 10px;
-    font-size: 12px;
-    box-shadow: none;
+    background: linear-gradient(180deg, #93c5fd 0%, #3b82f6 100%);
+    color: #fff;
+    border: 2px solid #e0f2fe;
+    padding: 6px 12px;
+    font-size: 13px;
+    box-shadow: 0 4px 0 #1d4ed8;
   }
-  button.btn-quick:hover { background: rgba(255, 209, 102, 0.25); border-color: #ffd166; }
+  button.btn-quick:active { box-shadow: 0 1px 0 #1d4ed8; }
 
   header {
     padding: 12px 18px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(6px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(8px);
+    border-bottom: 3px solid rgba(255, 255, 255, 0.25);
   }
-  #room { font-weight: 700; color: #fde68a; }
+  #room {
+    font-weight: 900;
+    font-size: 17px;
+    color: #fde047;
+    text-shadow: 0 2px 0 #713f12;
+  }
 
-  /* 밝고 입체적인 에메랄드 카지노 테이블 */
+  /* 삐까뻔쩍한 네온 에메랄드-골드 게임 테이블 */
   #table {
     position: relative;
-    width: min(94vw, 680px);
+    width: min(94vw, 700px);
     height: min(60vh, 500px);
     margin: 28px auto 48px;
     background:
-      radial-gradient(ellipse at 50% 42%, #2ecc71 0%, #1e8449 58%, #145a32 100%);
-    border: 12px solid #784212;
+      radial-gradient(ellipse at 50% 40%, #4ade80 0%, #16a34a 52%, #15803d 100%);
+    border: 14px solid #fbbf24;
     border-radius: 50% / 44%;
     box-shadow:
-      0 0 0 4px #d4af37,
-      0 18px 40px rgba(0, 0, 0, 0.48),
-      inset 0 0 50px rgba(0, 0, 0, 0.28);
+      0 0 0 5px #fff,
+      0 0 36px rgba(250, 204, 21, 0.65),
+      0 18px 0 #b45309,
+      0 26px 48px rgba(0, 0, 0, 0.55),
+      inset 0 0 45px rgba(0, 0, 0, 0.25);
   }
   #table::before {
     content: "";
     position: absolute;
-    inset: 14px;
-    border: 2px solid rgba(255, 255, 255, 0.16);
+    inset: 12px;
+    border: 3px dashed rgba(255, 255, 255, 0.45);
     border-radius: 50% / 44%;
     pointer-events: none;
   }
@@ -120,17 +144,32 @@
     pointer-events: none;
   }
   #stage {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: #145a32;
-    background: rgba(255, 248, 220, 0.92);
-    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    color: #1e1b4b;
+    background: linear-gradient(180deg, #ffffff, #e0f2fe);
+    border: 2px solid #38bdf8;
+    padding: 3px 12px;
     border-radius: 999px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-    height: 22px;
+    box-shadow: 0 3px 0 #0284c7;
+    height: 24px;
     line-height: 16px;
+  }
+
+  /* 모인 돈(중앙 칩 더미) */
+  #potWrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(180deg, #1e293b, #0f172a);
+    border: 3px solid #fde047;
+    padding: 5px 15px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 15px;
+    color: #fde047;
+    box-shadow: 0 4px 0 #854d0e, 0 6px 14px rgba(0,0,0,0.35);
   }
   #stage {
     font-size: 11px;
@@ -197,18 +236,18 @@
   .seat {
     position: absolute;
     transform: translate(-50%, -50%);
-    background: rgba(15, 23, 42, 0.9);
-    border: 2px solid rgba(255, 255, 255, 0.22);
-    border-radius: 14px;
+    background: linear-gradient(180deg, #1e293b, #0f172a);
+    border: 3px solid #93c5fd;
+    border-radius: 16px;
     padding: 6px 9px;
     font-size: 12px;
-    width: 114px;
-    height: 98px;
+    width: 118px;
+    height: 102px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+    box-shadow: 0 6px 0 rgba(15, 23, 42, 0.9), 0 10px 20px rgba(0, 0, 0, 0.45);
     transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
     z-index: 2;
   }
@@ -384,9 +423,8 @@
 <body>
 <div id="join">
   <h1>♠ 텍사스 홀덤 ♥</h1>
-  <p>같은 기기에서 새 탭을 열어 주소를 붙여넣으면 각각 다른 플레이어로 입장됩니다.</p>
   <input id="name" placeholder="닉네임 입력" maxlength="12">
-  <button id="go">입장하기</button>
+  <button id="go">입장하기!</button>
 </div>
 
 <div id="game" hidden>
@@ -401,7 +439,7 @@
       <div id="board"></div>
       <div id="potWrap">
         <span id="potChips"></span>
-        <span id="pot">팟 0</span>
+        <span id="pot">모인 돈 0</span>
       </div>
       <div id="msg"></div>
     </div>
@@ -499,10 +537,10 @@ function chipStack(amount, maxCols = 3) {
 
 function getStageName(running, boardLen) {
   if (!running) return '대기 중';
-  if (boardLen === 0) return '프리플랍 (Pre-Flop)';
-  if (boardLen === 3) return '플랍 (Flop)';
-  if (boardLen === 4) return '턴 (Turn)';
-  return '리버 (River)';
+  if (boardLen === 0) return '처음 베팅';
+  if (boardLen === 3) return '카드 3장 공개!';
+  if (boardLen === 4) return '카드 4장 공개!';
+  return '마지막 카드 공개!';
 }
 
 function setRaise(val) {
@@ -527,10 +565,10 @@ function render() {
   }
   lastResult = S.result || '';
 
-  $('stage').textContent = isShowdown ? '쇼다운 (Showdown)' : getStageName(S.running, S.board.length);
+  $('stage').textContent = isShowdown ? '🏆 결과 공개!' : getStageName(S.running, S.board.length);
   $('board').innerHTML = S.board.map(c => card(c, true)).join('');
   $('potChips').innerHTML = chipStack(S.pot, 4);
-  $('pot').textContent = '팟 ' + S.pot;
+  $('pot').textContent = '모인 돈 ' + S.pot;
   $('msg').textContent = S.result || '';
   $('log').textContent = (S.log || []).join('\n');
 
@@ -547,10 +585,10 @@ function render() {
     }
 
     const posBadges = [];
-    if (dealerIdx !== -1 && i === dealerIdx) posBadges.push('<span class="badge d">D</span>');
-    if (dealerIdx !== -1 && S.running && i === sbIdx) posBadges.push('<span class="badge sb">SB</span>');
-    if (dealerIdx !== -1 && S.running && i === bbIdx) posBadges.push('<span class="badge bb">BB</span>');
-    if (p.allin) posBadges.push('<span class="badge allin">올인</span>');
+    if (dealerIdx !== -1 && i === dealerIdx) posBadges.push('<span class="badge d">방장</span>');
+    if (dealerIdx !== -1 && S.running && i === sbIdx) posBadges.push('<span class="badge sb">소</span>');
+    if (dealerIdx !== -1 && S.running && i === bbIdx) posBadges.push('<span class="badge bb">대</span>');
+    if (p.allin) posBadges.push('<span class="badge allin">올인!</span>');
 
     const isWinner = isShowdown && S.result.includes(p.name);
     const cls = [
@@ -581,19 +619,19 @@ function render() {
       `<button class="btn-call" onclick="act('${toCall ? 'call' : 'check'}')">${toCall ? '콜 ' + Math.min(toCall, me.chips) : '체크'}</button>` +
       (max > S.currentBet
         ? `<div class="r">
-            <button class="btn-quick" onclick="setRaise(${halfPot})">½팟</button>
-            <button class="btn-quick" onclick="setRaise(${fullPot})">팟</button>
-            <button class="btn-quick" onclick="setRaise(${max})">올인</button>
+            <button class="btn-quick" onclick="setRaise(${halfPot})">절반</button>
+            <button class="btn-quick" onclick="setRaise(${fullPot})">전액</button>
+            <button class="btn-quick" onclick="setRaise(${max})">올인!</button>
             <input id="rs" type="range" min="${min}" max="${max}" value="${min}" oninput="rv.textContent=this.value">
             <button onclick="act('raise',+rs.value)">레이즈 <span id="rv">${min}</span></button>
           </div>`
         : '');
   } else if (!S.running) {
     bar.innerHTML = S.host === S.me
-      ? (n > 1 ? `<button onclick="socket.emit('start')">새 판 시작</button>` : '친구를 기다리는 중… 초대 링크를 보내세요')
+      ? (n > 1 ? `<button onclick="socket.emit('start')">새 판 시작!</button>` : '친구를 기다리는 중… 초대 링크를 보내세요!')
       : '방장이 시작하길 기다리는 중…';
   } else {
-    bar.textContent = '다른 플레이어 차례입니다…';
+    bar.textContent = '다른 친구 차례입니다…';
   }
 }
 </script>
