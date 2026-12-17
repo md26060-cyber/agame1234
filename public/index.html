@@ -110,11 +110,27 @@
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    width: 76%;
+    width: 78%;
+    height: 155px; /* 높이 고정으로 카드/메시지 등장 시 밀림 방지 */
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    justify-content: center;
+    gap: 7px;
+    pointer-events: none;
+  }
+  #stage {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #145a32;
+    background: rgba(255, 248, 220, 0.92);
+    padding: 3px 10px;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    height: 22px;
+    line-height: 16px;
   }
   #stage {
     font-size: 11px;
@@ -143,10 +159,12 @@
   }
   #msg {
     font-size: 13px;
-    font-weight: 700;
-    color: #fff;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-    min-height: 18px;
+    font-weight: 800;
+    color: #fef08a;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+    height: 20px; /* 높이 고정 */
+    line-height: 20px;
+    white-space: nowrap;
   }
 
   /* 칩(Chip) 디자인 */
@@ -175,42 +193,42 @@
   .chip.green  { background: #16a34a; }
   .chip.blue   { background: #2563eb; }
   .chip.red    { background: #dc2626; }
-  .chip.white  { background: #f8fafc; border-color: #94a3b8; }
-
-  .chip-bet {
-    position: absolute;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    background: rgba(15, 23, 42, 0.8);
-    color: #fde68a;
-    border: 1px solid rgba(253, 230, 138, 0.4);
-    border-radius: 999px;
-    padding: 2px 7px;
-    font-size: 11px;
-    font-weight: 700;
-    pointer-events: none;
-    transform: translate(-50%, -50%);
-    box-shadow: 0 3px 8px rgba(0,0,0,0.35);
-    animation: popIn 0.25s ease;
-  }
-
-  /* 좌석(Seat) */
+  /* 좌석(Seat) - 크기 고정으로 카드 공개/변경 시 밀림 방지 */
   .seat {
     position: absolute;
     transform: translate(-50%, -50%);
-    background: rgba(15, 23, 42, 0.88);
-    border: 2px solid rgba(255, 255, 255, 0.2);
+    background: rgba(15, 23, 42, 0.9);
+    border: 2px solid rgba(255, 255, 255, 0.22);
     border-radius: 14px;
-    padding: 7px 11px;
+    padding: 6px 9px;
     font-size: 12px;
-    min-width: 96px;
+    width: 114px;
+    height: 98px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
     transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+    z-index: 2;
+  }
+  .seat .cards-row {
+    height: 44px; /* 카드 유무와 무관하게 높이 고정 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
   }
   .seat.turn {
     border-color: #ffd166;
-    box-shadow: 0 0 18px rgba(255, 209, 102, 0.75);
+    animation: turnPulse 1.4s ease-in-out infinite;
+    z-index: 3;
+  }
+  .seat.winner {
+    border-color: #fde047;
+    box-shadow: 0 0 26px rgba(253, 224, 71, 0.95), 0 0 8px #f59e0b;
+    animation: winnerBounce 0.9s ease-in-out infinite alternate;
+    z-index: 4;
   }
   .seat.fold { opacity: 0.42; filter: grayscale(0.5); }
   .seat .name-row {
@@ -248,14 +266,73 @@
     display: inline-block;
     width: 30px;
     height: 42px;
-    margin: 1px;
     background: linear-gradient(180deg, #ffffff, #f1f5f9);
     color: #0f172a;
     border-radius: 6px;
     font: 800 14px/42px system-ui;
     text-align: center;
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.32);
-    animation: popIn 0.22s ease;
+    flex-shrink: 0;
+  }
+  .c.flip {
+    animation: cardFlip 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .c.r { color: #dc2626; }
+  .c.b {
+    background: repeating-linear-gradient(45deg, #2563eb 0 5px, #1d4ed8 5px 10px);
+    border: 2px solid #e2e8f0;
+  }
+  #board {
+    width: 236px; /* 5장 고정 폭으로 중앙 UI 밀림 방지 */
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  #board .c {
+    width: 42px;
+    height: 58px;
+    font-size: 19px;
+    line-height: 58px;
+  }
+
+  /* 파티클(폭죽) 컨테이너 */
+  #fx {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 99;
+  }
+  .confetti {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    animation: fall 2.4s ease-out forwards;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.75); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes cardFlip {
+    0% { transform: rotateY(90deg) scale(0.85); opacity: 0.4; }
+    100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+  }
+  @keyframes turnPulse {
+    0%, 100% { box-shadow: 0 0 12px rgba(255, 209, 102, 0.6); }
+    50% { box-shadow: 0 0 24px rgba(255, 209, 102, 1); }
+  }
+  @keyframes winnerBounce {
+    from { transform: translate(-50%, -50%) scale(1); }
+    to { transform: translate(-50%, -54%) scale(1.06); }
+  }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
   }
   .c.r { color: #dc2626; }
   .c.b {
@@ -335,14 +412,15 @@
   <div id="bar"></div>
   <pre id="log"></pre>
 </div>
+<div id="fx"></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 
-/* localStorage -> sessionStorage 변경: 같은 기기에서 탭마다 별도 플레이어(pid)로 테스트 가능 */
-const pid = sessionStorage.pid || (sessionStorage.pid = Math.random().toString(36).slice(2) + Date.now().toString(36));
+/* 탭 복제(Duplicate)를 해도 항상 다른 플레이어로 인식되도록 매 로드 시 고유 pid 생성 */
+const pid = Math.random().toString(36).slice(2) + '-' + Date.now().toString(36);
 let code = (new URLSearchParams(location.search).get('room') || '').toUpperCase() ||
   Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random() * 24 | 0]).join('');
 history.replaceState(0, '', '?room=' + code);
@@ -373,7 +451,26 @@ $('copy').onclick = () => {
 };
 
 const act = (t, a) => socket.emit('act', { type: t, amount: a });
-const card = c => c === null ? '<i class="c b"></i>' : `<i class="c ${/[♥♦]/.test(c) ? 'r' : ''}">${c}</i>`;
+const card = (c, flip = false) => c === null
+  ? '<i class="c b"></i>'
+  : `<i class="c ${/[♥♦]/.test(c) ? 'r' : ''} ${flip ? 'flip' : ''}">${c}</i>`;
+
+let lastResult = '';
+function burstConfetti() {
+  const fx = $('fx');
+  const colors = ['#ffd166', '#ef476f', '#06d6a0', '#118ab2', '#ffffff', '#f59e0b'];
+  for (let i = 0; i < 42; i++) {
+    const el = document.createElement('i');
+    el.className = 'confetti';
+    el.style.left = (Math.random() * 100) + 'vw';
+    el.style.top = '-10px';
+    el.style.background = colors[i % colors.length];
+    el.style.animationDelay = (Math.random() * 0.4) + 's';
+    el.style.animationDuration = (1.8 + Math.random() * 1.1) + 's';
+    fx.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+}
 
 /* 금액을 실제 칩 컬러(검정500/초록100/파랑50/빨강10/흰색1)로 시각화 */
 function chipStack(amount, maxCols = 3) {
@@ -424,8 +521,14 @@ function render() {
   const sbIdx = n === 2 ? dealerIdx : (dealerIdx + 1) % n;
   const bbIdx = n === 2 ? (dealerIdx + 1) % n : (dealerIdx + 2) % n;
 
-  $('stage').textContent = getStageName(S.running, S.board.length);
-  $('board').innerHTML = S.board.map(card).join('');
+  const isShowdown = !S.running && Boolean(S.result);
+  if (isShowdown && S.result !== lastResult) {
+    burstConfetti();
+  }
+  lastResult = S.result || '';
+
+  $('stage').textContent = isShowdown ? '쇼다운 (Showdown)' : getStageName(S.running, S.board.length);
+  $('board').innerHTML = S.board.map(c => card(c, true)).join('');
   $('potChips').innerHTML = chipStack(S.pot, 4);
   $('pot').textContent = '팟 ' + S.pot;
   $('msg').textContent = S.result || '';
@@ -449,8 +552,16 @@ function render() {
     if (dealerIdx !== -1 && S.running && i === bbIdx) posBadges.push('<span class="badge bb">BB</span>');
     if (p.allin) posBadges.push('<span class="badge allin">올인</span>');
 
-    return `<div class="seat ${p.pid === S.turn ? 'turn' : ''} ${p.folded ? 'fold' : ''}" style="left:${sx}%;top:${sy}%">
-      <div>${p.cards.map(card).join('')}</div>
+    const isWinner = isShowdown && S.result.includes(p.name);
+    const cls = [
+      'seat',
+      p.pid === S.turn ? 'turn' : '',
+      p.folded ? 'fold' : '',
+      isWinner ? 'winner' : ''
+    ].join(' ');
+
+    return `<div class="${cls}" style="left:${sx}%;top:${sy}%">
+      <div class="cards-row">${p.cards.map(c => card(c, isShowdown && !p.folded)).join('')}</div>
       <div class="name-row"><span>${esc(p.name)}${p.connected ? '' : ' (끊김)'}</span>${posBadges.join('')}</div>
       <div class="stack-row">${chipStack(p.chips, 3)}<span>${p.chips}</span></div>
     </div>`;
