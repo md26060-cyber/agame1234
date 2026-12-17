@@ -1,0 +1,45 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>텍사스 홀덤</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10141c;color:#e8ebf0;font:15px system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;text-align:center}
+button{background:#e0b44c;color:#1a1405;border:0;border-radius:8px;padding:10px 16px;font:700 15px inherit;font-family:inherit}input{padding:10px;border-radius:8px;border:1px solid #2a3342;background:#0d1219;color:inherit;font-size:16px}
+#join{padding:20vh 20px}#join h1{margin:0 0 20px}header{padding:10px;display:flex;justify-content:space-between;align-items:center}
+#table{position:relative;width:min(94vw,560px);height:min(62vh,600px);margin:18px auto 44px;background:radial-gradient(#23684f,#17493a);border:8px solid #0a2a20;border-radius:50%/42%}
+#center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70%}#pot{margin:8px 0;font-weight:700}#msg{font-size:13px;color:#f3d98b;min-height:18px}
+.seat{position:absolute;transform:translate(-50%,-50%);background:#0d1219ee;border:2px solid #2a3342;border-radius:10px;padding:4px 8px;font-size:12px;min-width:76px}.seat b,.seat span{display:block}.seat.turn{border-color:#e0b44c}.seat.fold{opacity:.4}
+.c{display:inline-block;width:26px;height:36px;margin:1px;background:#f5f3ee;color:#15171c;border-radius:4px;font:700 13px/36px system-ui;text-align:center}.c.r{color:#c0392b}.c.b{background:repeating-linear-gradient(45deg,#26407a 0 4px,#1b2f5e 4px 8px)}
+#board .c{width:36px;height:50px;font-size:17px;line-height:50px}
+#bar{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:8px;min-height:56px}.r{display:flex;gap:8px;align-items:center}
+#log{margin:8px;color:#8b95a7;font:12px/1.6 inherit;white-space:pre-wrap}
+</style></head><body>
+<div id="join"><h1>텍사스 홀덤</h1><input id="name" placeholder="이름" maxlength="12"> <button id="go">입장</button></div>
+<div id="game" hidden>
+<header><span id="room"></span><button id="copy">초대 링크 복사</button></header>
+<div id="table"><div id="center"><div id="board"></div><div id="pot"></div><div id="msg"></div></div><div id="seats"></div></div>
+<div id="bar"></div><pre id="log"></pre></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $=id=>document.getElementById(id),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const pid=localStorage.pid||(localStorage.pid=Math.random().toString(36).slice(2));
+let code=(new URLSearchParams(location.search).get('room')||'').toUpperCase()||Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
+history.replaceState(0,'','?room='+code);$('name').value=localStorage.name||'';
+const socket=io();let joined=false,S;
+const join=()=>socket.emit('join',{code,name:localStorage.name,pid});
+$('go').onclick=()=>{const n=$('name').value.trim();if(!n)return;localStorage.name=n;joined=true;$('join').hidden=true;$('game').hidden=false;$('room').textContent='방 '+code;join()};
+socket.on('connect',()=>{if(joined)join()});socket.on('state',s=>{S=s;render()});socket.on('err',m=>alert(m));
+$('copy').onclick=()=>{navigator.clipboard.writeText(location.href);$('copy').textContent='복사됨'};
+const act=(t,a)=>socket.emit('act',{type:t,amount:a});
+const card=c=>c===null?'<i class="c b"></i>':`<i class="c ${/[♥♦]/.test(c)?'r':''}">${c}</i>`;
+function render(){
+ const me=S.players.find(p=>p.pid===S.me),n=S.players.length,mi=S.players.indexOf(me);
+ $('board').innerHTML=S.board.map(card).join('');$('pot').textContent='팟 '+S.pot;$('msg').textContent=S.result;$('log').textContent=S.log.join('\n');
+ $('seats').innerHTML=S.players.map((p,i)=>{const a=Math.PI/2+((i-mi+n)%n)*2*Math.PI/n;
+  return `<div class="seat ${p.pid===S.turn?'turn':''} ${p.folded?'fold':''}" style="left:${50+43*Math.cos(a)}%;top:${50+42*Math.sin(a)}%"><div>${p.cards.map(card).join('')}</div><b>${esc(p.name)}${p.pid===S.dealer?' Ⓓ':''}${p.connected?'':' (끊김)'}</b><span>${p.chips}${p.bet?' · 베팅 '+p.bet:''}${p.allin?' · 올인':''}</span></div>`}).join('');
+ const bar=$('bar');
+ if(S.turn===S.me){
+  const toCall=S.currentBet-me.bet,max=me.bet+me.chips,min=Math.min(S.currentBet+S.minRaise,max);
+  bar.innerHTML=`<button onclick="act('fold')">폴드</button><button onclick="act('${toCall?'call':'check'}')">${toCall?'콜 '+Math.min(toCall,me.chips):'체크'}</button>`+(max>S.currentBet?`<div class="r"><input id="rs" type="range" min="${min}" max="${max}" value="${min}" oninput="rv.textContent=this.value"><button onclick="act('raise',+rs.value)">레이즈 <span id="rv">${min}</span></button></div>`:'');
+ }else if(!S.running){
+  bar.innerHTML=S.host===S.me?(n>1?'<button onclick="socket.emit(\'start\')">새 판 시작</button>':'친구를 기다리는 중… 초대 링크를 보내세요'):'방장이 시작하길 기다리는 중…';
+ }else bar.textContent='다른 플레이어 차례';
+}
+</script></body></html>
