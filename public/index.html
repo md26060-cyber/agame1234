@@ -1,3 +1,4 @@
+```html
 <!doctype html>
 <html lang="ko">
 <head>
@@ -21,11 +22,16 @@
     padding: 20vh 20px;
   }
   #join h1 {
-    margin: 0 0 24px;
+    margin: 0 0 12px;
     font-size: 36px;
     letter-spacing: -0.5px;
     color: #ffd166;
     text-shadow: 0 4px 16px rgba(255, 209, 102, 0.35);
+  }
+  #join p {
+    margin: 0 0 22px;
+    font-size: 13px;
+    color: #cbd5e1;
   }
   input {
     padding: 12px 14px;
@@ -301,6 +307,7 @@
 <body>
 <div id="join">
   <h1>♠ 텍사스 홀덤 ♥</h1>
+  <p>같은 기기에서 새 탭을 열어 주소를 붙여넣으면 각각 다른 플레이어로 입장됩니다.</p>
   <input id="name" placeholder="닉네임 입력" maxlength="12">
   <button id="go">입장하기</button>
 </div>
@@ -333,20 +340,22 @@
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
-const pid = localStorage.pid || (localStorage.pid = Math.random().toString(36).slice(2));
+
+/* localStorage -> sessionStorage 변경: 같은 기기에서 탭마다 별도 플레이어(pid)로 테스트 가능 */
+const pid = sessionStorage.pid || (sessionStorage.pid = Math.random().toString(36).slice(2) + Date.now().toString(36));
 let code = (new URLSearchParams(location.search).get('room') || '').toUpperCase() ||
   Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random() * 24 | 0]).join('');
 history.replaceState(0, '', '?room=' + code);
-$('name').value = localStorage.name || '';
+$('name').value = sessionStorage.name || '';
 
 const socket = io();
 let joined = false, S;
-const join = () => socket.emit('join', { code, name: localStorage.name, pid });
+const join = () => socket.emit('join', { code, name: sessionStorage.name, pid });
 
 $('go').onclick = () => {
   const n = $('name').value.trim();
   if (!n) return;
-  localStorage.name = n;
+  sessionStorage.name = n;
   joined = true;
   $('join').hidden = true;
   $('game').hidden = false;
@@ -356,7 +365,7 @@ $('go').onclick = () => {
 
 socket.on('connect', () => { if (joined) join(); });
 socket.on('state', s => { S = s; render(); });
-socket.on('err', m => alert(m));
+socket.on('err', m => { $('msg').textContent = m; });
 $('copy').onclick = () => {
   navigator.clipboard.writeText(location.href);
   $('copy').textContent = '복사됨!';
@@ -479,3 +488,4 @@ function render() {
 </script>
 </body>
 </html>
+```
